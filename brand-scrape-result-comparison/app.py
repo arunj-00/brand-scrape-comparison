@@ -105,51 +105,112 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-.block-container { max-width: 1200px; padding-top: 2rem; }
+/* ── Layout ── */
+.block-container { max-width: 1200px; padding-top: 2rem; padding-bottom: 3rem; }
 
+/* ── Brand cards ── */
 .brand-card {
-    border: 1px solid #e0e0e0;
-    border-radius: 10px;
-    padding: 1.2rem 1.4rem;
-    margin-bottom: 0.5rem;
-    background: #fff;
-    transition: box-shadow 0.15s;
+    border: 1px solid #e2e5ea;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem 1rem;
+    margin-bottom: 0.75rem;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    transition: box-shadow 0.18s, transform 0.18s;
+    cursor: default;
 }
-.brand-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-
-.openai-header {
-    border-top: 4px solid #10a37f;
-    border-radius: 6px 6px 0 0;
-    padding: 0.6rem 1rem;
-    background: #f0faf6;
+.brand-card:hover {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.10);
+    transform: translateY(-2px);
+}
+.brand-card .brand-name {
+    font-size: 1rem;
     font-weight: 700;
-    margin-bottom: 0.5rem;
+    color: #111827;
+    display: block;
+    margin-bottom: 0.2rem;
 }
-.gemini-header {
-    border-top: 4px solid #4285f4;
-    border-radius: 6px 6px 0 0;
-    padding: 0.6rem 1rem;
-    background: #f0f4ff;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-}
-
-.verdict-box {
-    background: #fffbea;
-    border-left: 4px solid #f59e0b;
-    border-radius: 0 8px 8px 0;
-    padding: 1rem 1.4rem;
-    margin-top: 1rem;
+.brand-card .brand-url {
+    font-size: 0.8rem;
+    color: #6b7280;
+    letter-spacing: 0.01em;
 }
 
-.meta-box {
-    background: #f8f9fa;
+/* ── Provider column headers ── */
+.provider-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     border-radius: 8px;
-    padding: 0.8rem 1.2rem;
-    font-size: 0.85rem;
-    color: #444;
-    line-height: 1.8;
+    padding: 0.7rem 1rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+    color: #ffffff;
 }
+.openai-header { background: #10a37f; }
+.gemini-header { background: #4285f4; }
+
+/* ── Comparison panel (light tinted bg) ── */
+.comparison-panel {
+    background: #ffffff;
+    border: 1px solid #e2e5ea;
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+}
+.comparison-panel h4 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #6b7280;
+    margin: 0 0 0.5rem;
+}
+
+/* ── Verdict ── */
+.verdict-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b;
+    border-radius: 8px;
+    padding: 1rem 1.4rem;
+    margin-top: 1.25rem;
+    color: #1a1a2e;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* ── Metadata strip on detail page ── */
+.meta-pill {
+    display: inline-block;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 0.15rem 0.55rem;
+    font-size: 0.78rem;
+    color: #374151;
+    font-family: monospace;
+    margin-right: 0.3rem;
+}
+.meta-row {
+    background: #ffffff;
+    border: 1px solid #e2e5ea;
+    border-radius: 10px;
+    padding: 0.9rem 1.2rem;
+    font-size: 0.85rem;
+    color: #374151;
+    line-height: 2;
+}
+.meta-label {
+    font-weight: 600;
+    color: #111827;
+    font-size: 0.9rem;
+}
+
+/* ── Adv/dis list spacing ── */
+.adv-block ul { margin-top: 0.25rem; padding-left: 1.2rem; }
+.adv-block li { margin-bottom: 0.2rem; font-size: 0.9rem; line-height: 1.5; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -159,70 +220,72 @@ st.markdown("""
 # ---------------------------------------------------------------------------
 
 def render_homepage(brands: list) -> None:
-    st.title("🔍 Brand Research Viewer")
-    st.caption("GPT-5 vs Gemini 3.1 Pro Preview — how do they compare on real brand websites?")
-    st.divider()
+    st.markdown("## Brand Research Viewer")
+    st.markdown(
+        "<p style='color:#6b7280;font-size:0.95rem;margin-top:-0.5rem;margin-bottom:1.5rem'>"
+        "GPT-5 vs Gemini 3.1 Pro Preview — how do they compare on real brand websites?</p>",
+        unsafe_allow_html=True,
+    )
 
-    st.subheader("Model Comparison")
-
-    col_oai, col_gem = st.columns(2)
+    # ── Model comparison ──────────────────────────────────────────────────
+    st.markdown("### Model Comparison")
+    col_oai, col_gem = st.columns(2, gap="medium")
 
     with col_oai:
-        st.markdown('<div class="openai-header">GPT-5 &nbsp;·&nbsp; gpt-5</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="provider-header openai-header">GPT-5 &nbsp;·&nbsp; <span style="opacity:.8;font-weight:400">gpt-5</span></div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown("**✅ Advantages**")
         st.markdown("""
-**✅ Advantages**
 - Crawls 10–14 pages per brand (vs 5–7 for Gemini)
 - Rich verbatim quotes pulled directly from the site
-- Every claim has an inline source citation `([domain](url))`
-- Thorough compliance section — catches SEBI reg numbers, tax clauses, footer disclaimers
-- Picks up specific operational details: dates, pricing tiers, CIN numbers
-
-**❌ Disadvantages**
+- Every claim has an inline source citation
+- Thorough compliance — catches SEBI reg numbers, tax clauses
+- Picks up specific details: dates, pricing tiers, CIN numbers
+""")
+        st.markdown("**❌ Disadvantages**")
+        st.markdown("""
 - Slow — 112–129s average per brand
 - Very high token usage — 60k–88k input tokens per brand
 - Higher cost — ~$0.06–0.08 per brand (~₹5–7)
 """)
 
     with col_gem:
-        st.markdown('<div class="gemini-header">Gemini &nbsp;·&nbsp; gemini-3.1-pro-preview</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="provider-header gemini-header">Gemini &nbsp;·&nbsp; <span style="opacity:.8;font-weight:400">gemini-3.1-pro-preview</span></div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown("**✅ Advantages**")
         st.markdown("""
-**✅ Advantages**
 - 3–4× faster — 36–37s average per brand
 - ~70% cheaper per brand (~$0.018–0.020 / ₹1.5–1.7)
 - Clean narrative prose — easier to read and share
-- Better structural formatting — clear bold headers and bullet hierarchies
+- Better structural formatting — clear bold headers
 - Low token usage — 700–1,600 input tokens per brand
-
-**❌ Disadvantages**
-- Crawls fewer pages — misses sub-pages (e.g. BugleRock PMS portfolio detail)
+""")
+        st.markdown("**❌ Disadvantages**")
+        st.markdown("""
+- Crawls fewer pages — misses sub-pages
 - Paraphrases more than quoting verbatim
 - Social links sometimes listed without actual URLs
 - Compliance section thinner — misses specific regulatory identifiers
 """)
 
-    st.markdown("""
-<div class="verdict-box">
-<strong>Verdict:</strong> Use <strong>GPT-5</strong> when you need forensic-level detail and compliance accuracy
-— e.g. feeding into the CreativeOS KB where missing a blocked word causes a brand violation.
-Use <strong>Gemini</strong> when you need a fast, clean, readable brief — a first-pass overview
-or something to share with a client or stakeholder.
-</div>
-""", unsafe_allow_html=True)
+    st.markdown("<div style='margin-top:2.5rem'></div>", unsafe_allow_html=True)
 
-    st.divider()
-
-    st.subheader("Brands")
-
-    cols = st.columns(3)
+    # ── Brand grid ────────────────────────────────────────────────────────
+    st.markdown("### Brands")
+    cols = st.columns(3, gap="medium")
     for i, brand in enumerate(brands):
         with cols[i % 3]:
             st.markdown(f"""
 <div class="brand-card">
-  <strong>{brand['name']}</strong><br>
-  <span style="color:#888;font-size:0.85rem">{brand['url']}</span>
+  <span class="brand-name">{html.escape(brand['name'])}</span>
+  <span class="brand-url">{html.escape(brand['url'])}</span>
 </div>
 """, unsafe_allow_html=True)
-            if st.button("View Comparison →", key=f"brand_{brand['slug']}"):
+            if st.button("View Comparison →", key=f"brand_{brand['slug']}", use_container_width=True):
                 st.session_state.selected_brand = brand["slug"]
                 st.rerun()
 
@@ -232,52 +295,65 @@ or something to share with a client or stakeholder.
 # ---------------------------------------------------------------------------
 
 def render_brand_detail(brand: dict) -> None:
-    if st.button("← Back to Home"):
+    if st.button("← Back", type="secondary"):
         del st.session_state.selected_brand
         st.rerun()
 
-    st.title(f"{brand['name']} — {brand['url']}")
-    st.divider()
+    st.markdown(f"## {html.escape(brand['name'])}", unsafe_allow_html=True)
+    st.markdown(
+        f"<p style='color:#6b7280;font-size:0.9rem;margin-top:-0.4rem;margin-bottom:1.5rem'>"
+        f"{html.escape(brand['url'])}</p>",
+        unsafe_allow_html=True,
+    )
 
-    meta_col_oai, meta_col_gem = st.columns(2)
-
-    def fmt_meta(provider_data, label: str, fallback_model: str) -> str:
+    # ── Metadata row ──────────────────────────────────────────────────────
+    def fmt_meta(provider_data, label: str, color: str, fallback_model: str) -> str:
         if provider_data is None:
-            return f"<strong>{html.escape(label)}</strong> — file not found"
+            return (
+                f'<div class="meta-row">'
+                f'<span class="meta-label" style="color:{color}">{html.escape(label)}</span>'
+                f' — file not found</div>'
+            )
         m = provider_data["meta"]
         model_str = m["model"] if m["model"] != "—" else fallback_model
         return (
-            f"<strong>{html.escape(label)}</strong> &nbsp;·&nbsp; <code>{html.escape(model_str)}</code><br>"
-            f"⏱ {html.escape(m['elapsed'])} &nbsp;·&nbsp; "
-            f"🔢 {html.escape(m['input_tokens'])} in / {html.escape(m['output_tokens'])} out &nbsp;·&nbsp; "
-            f"💰 {html.escape(m['cost_usd'])} / {html.escape(m['cost_inr'])}"
+            f'<div class="meta-row">'
+            f'<span class="meta-label" style="color:{color}">{html.escape(label)}</span>'
+            f' &nbsp;<span class="meta-pill">{html.escape(model_str)}</span><br>'
+            f'<span style="color:#9ca3af;font-size:0.78rem">TIME</span> {html.escape(m["elapsed"])}'
+            f' &nbsp;&nbsp;<span style="color:#9ca3af;font-size:0.78rem">TOKENS</span> '
+            f'{html.escape(m["input_tokens"])} in / {html.escape(m["output_tokens"])} out'
+            f' &nbsp;&nbsp;<span style="color:#9ca3af;font-size:0.78rem">COST</span> '
+            f'{html.escape(m["cost_usd"])} / {html.escape(m["cost_inr"])}'
+            f'</div>'
         )
 
+    meta_col_oai, meta_col_gem = st.columns(2, gap="medium")
     with meta_col_oai:
-        st.markdown(
-            f'<div class="meta-box">{fmt_meta(brand["openai"], "GPT-5", "gpt-5")}</div>',
-            unsafe_allow_html=True,
-        )
-
+        st.markdown(fmt_meta(brand["openai"], "GPT-5", "#10a37f", "gpt-5"), unsafe_allow_html=True)
     with meta_col_gem:
-        st.markdown(
-            f'<div class="meta-box">{fmt_meta(brand["gemini"], "Gemini", "gemini-3.1-pro-preview")}</div>',
-            unsafe_allow_html=True,
-        )
+        st.markdown(fmt_meta(brand["gemini"], "Gemini", "#4285f4", "gemini-3.1-pro-preview"), unsafe_allow_html=True)
 
-    st.divider()
+    st.markdown("<div style='margin-top:1.5rem'></div>", unsafe_allow_html=True)
 
-    content_col_oai, content_col_gem = st.columns(2)
+    # ── Side-by-side content ──────────────────────────────────────────────
+    content_col_oai, content_col_gem = st.columns(2, gap="medium")
 
     with content_col_oai:
-        st.markdown('<div class="openai-header">GPT-5 Research</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="provider-header openai-header">GPT-5 Research</div>',
+            unsafe_allow_html=True,
+        )
         if brand["openai"]:
             st.markdown(brand["openai"]["body"])
         else:
             st.warning("OpenAI file not found.")
 
     with content_col_gem:
-        st.markdown('<div class="gemini-header">Gemini Research</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="provider-header gemini-header">Gemini Research</div>',
+            unsafe_allow_html=True,
+        )
         if brand["gemini"]:
             st.markdown(brand["gemini"]["body"])
         else:
